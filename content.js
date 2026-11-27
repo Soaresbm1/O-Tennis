@@ -1,11 +1,11 @@
-// Shared public content, saved in GitHub by the authenticated management service.
-// No credentials or write permissions are needed by visitors.
+// Pages CMS enregistre les contenus dans le dépôt GitHub. Le site lit les fichiers JSON publiés sans authentifier les visiteurs.
 (function () {
   'use strict';
   const siteBase = new URL('.', document.currentScript ? document.currentScript.src : document.baseURI);
 
   function text(value) { return typeof value === 'string' ? value : ''; }
   function list(value) { return Array.isArray(value) ? value : []; }
+  // Les champs du CMS sont insérés comme du texte pour éviter qu’ils soient interprétés comme du HTML.
   function node(tag, className, value) {
     const element = document.createElement(tag);
     if (className) element.className = className;
@@ -19,7 +19,7 @@
   function imagePath(value) {
     const path = text(value).replace(/^\//, '');
     if (!/^image\/[a-zA-Z0-9_./% -]+\.(?:png|jpe?g|webp|avif)$/i.test(path) || path.includes('..')) return '';
-    // Resolve relative to the site root, so project.github.io/repository also works.
+    // Résoudre le chemin depuis le script pour conserver le sous-répertoire éventuel du site sur GitHub Pages.
     return new URL(path, siteBase).href;
   }
   function image(value, alt, className) {
@@ -173,6 +173,7 @@
     }
     const pageLabel = document.body.dataset.page === 'menu' ? 'Menu — ' : document.body.dataset.page === 'not-found' ? 'Page introuvable — ' : '';
     document.title = pageLabel + data.name + ' — ' + text(data.tagline) + ' | ' + text(data.city);
+    // Le calcul des horaires réutilise les données déjà chargées et repère le jour courant dans le tableau.
     document.dispatchEvent(new CustomEvent('otennis:restaurant-ready', { detail: data }));
   }
 
@@ -258,6 +259,7 @@
     nav.setAttribute('aria-label', 'Catégories de la carte');
     const seen = new Set();
     data.categories.forEach((category, i) => {
+      // Les onglets et les liens directs partagent ces ancres. Chaque catégorie doit avoir un identifiant unique.
       let id = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(category.id) ? category.id : 'categorie-' + (i + 1);
       while (seen.has(id)) id += '-2';
       seen.add(id);
@@ -276,7 +278,7 @@
       });
       fragment.append(section);
     });
-    // Render everything before replacing the fallback, so a malformed edit cannot leave half a menu.
+    // Construire la carte entière hors de la page pour garder la copie HTML si les données sont incomplètes.
     fragment.insertBefore(nav, fragment.querySelector('.categorie-menu'));
     container.replaceChildren(fragment);
     if (window.location.hash) {
@@ -301,8 +303,9 @@
     const section = document.getElementById('menu-du-jour');
     if (!section) return;
     dailyMenuDay = swissDay();
-    // Matching a real Swiss calendar day also rejects timestamps and invalid dates.
+    // Retenir le premier menu du jour à Zurich qui comporte un plat et un prix.
     const menu = dailyMenus.find(item => item && item.date === dailyMenuDay && text(item.main).trim() && text(item.price).trim());
+    // L’accueil et le bloc détaillé affichent le même menu. L’encart ne reprend que la première ligne du plat.
     const highlight = document.querySelector('.hero-daily');
     if (highlight) {
       highlight.hidden = !menu;
@@ -359,6 +362,7 @@
   }
 
   async function load(name) {
+    // Demander la revalidation du cache pour récupérer les publications récentes du CMS.
     const response = await fetch(new URL('data/' + name + '.json', siteBase), { cache: 'no-cache', credentials: 'omit' });
     if (!response.ok) throw new Error('Content unavailable');
     return response.json();
@@ -370,23 +374,24 @@
     if (page === 'home' || page === 'menu') {
       requests.push([page, page === 'menu' ? renderMenu : renderHome], ['daily-menu', setDailyMenus]);
     }
+    // Une erreur sur un fichier laisse son contenu HTML en place. Les autres fichiers peuvent encore être affichés.
     const results = await Promise.allSettled(requests.map(([name]) => load(name)));
     for (let i = 0; i < results.length; i++) {
       try {
         if (results[i].status !== 'fulfilled') throw results[i].reason;
         requests[i][1](results[i].value);
       } catch (_) {
-        // Keep the original content if an individual data file cannot be read.
         document.documentElement.dataset.contentStatus = 'fallback';
       }
     }
     if (page === 'home' || page === 'menu') {
-      // Recheck sleeping/background tabs too; visitors' own timezone is irrelevant.
+      // Après minuit à Zurich, actualiser le menu dès que l’onglet redevient actif, même si le minuteur a été suspendu.
       const checkDay = () => { if (dailyMenuDay !== swissDay()) renderDailyMenu(); };
       window.setInterval(checkDay, 30000);
       document.addEventListener('visibilitychange', checkDay);
       window.addEventListener('pageshow', checkDay);
     }
+    // Les onglets de la carte et les animations peuvent se rattacher aux éléments recréés.
     document.dispatchEvent(new CustomEvent('otennis:content-ready'));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refresh, { once: true });

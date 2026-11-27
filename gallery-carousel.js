@@ -1,4 +1,4 @@
-// Native horizontal photo scrolling with optional keyboard and button controls.
+// Ajoute des commandes au défilement horizontal natif des photos.
 (function () {
   'use strict';
   let carousel = null;
@@ -32,6 +32,7 @@
     grid.setAttribute('aria-label', 'Photos du restaurant');
     grid.setAttribute('aria-describedby', status.id);
 
+    // Mesure la position réelle des cartes pour suivre les variations de taille et d’espacement.
     function dimensions() {
       const cards = [...grid.children].filter(element => element.classList.contains('gallery-card') && !element.hidden);
       const left = Math.max(0, grid.scrollLeft);
@@ -48,6 +49,7 @@
       const overflow = data.width > 0 && data.maximum > 1 && data.cards.length > 1;
       controls.hidden = !overflow;
       grid.tabIndex = data.cards.length ? 0 : -1;
+      // Une marge d’un pixel absorbe les arrondis du navigateur aux extrémités.
       previous.disabled = !overflow || data.left <= 1;
       next.disabled = !overflow || data.left >= data.maximum - 1;
       if (data.width > 0 && data.left > data.maximum + 1) grid.scrollLeft = data.maximum;
@@ -90,6 +92,7 @@
     window.addEventListener('resize', update);
     const resize = typeof window.ResizeObserver === 'function' ? new window.ResizeObserver(update) : null;
     if (resize) resize.observe(grid);
+    // Le CMS peut remplacer les photos et une vignette dont le chargement échoue est retirée.
     const children = typeof window.MutationObserver === 'function' ? new window.MutationObserver(update) : null;
     if (children) children.observe(grid, { childList: true });
     update();
@@ -108,6 +111,7 @@
 
   function initialize() {
     const grid = document.querySelector('#galerie #gallery-grid');
+    // Réutilise les mêmes commandes lorsque les photos du CMS remplacent celles du HTML.
     if (carousel && carousel.grid === grid) { carousel.update(); return; }
     if (carousel) carousel.destroy();
     carousel = grid ? create(grid) : null;

@@ -1,4 +1,4 @@
-// Restaurant gallery: safe editable content and an optional native photo viewer.
+// Charge les photos du CMS et ouvre une visionneuse native si le navigateur la prend en charge.
 (function () {
   'use strict';
   const base = new URL('.', document.currentScript ? document.currentScript.src : document.baseURI);
@@ -9,6 +9,7 @@
     if (value !== undefined) element.textContent = value;
     return element;
   }
+  // Le chemin décodé doit désigner un fichier image dans le dossier image du site.
   function imageURL(value) {
     try {
       const path = decodeURIComponent(text(value)).replace(/^\//, '');
@@ -94,6 +95,7 @@
       dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
       dialog.addEventListener('close', () => {
         document.body.classList.remove('gallery-viewing');
+        // Reprend la navigation au clavier depuis la vignette qui a ouvert la photo.
         if (opener && opener.isConnected) opener.focus({ preventScroll: true });
       });
       document.body.append(dialog);
@@ -130,7 +132,7 @@
           dialog.showModal();
           document.body.classList.add('gallery-viewing');
           event.preventDefault();
-        } catch (_) { /* The image link remains usable if modal dialogs are unavailable. */ }
+        } catch (_) { /* Le lien ouvre directement le fichier si la visionneuse est indisponible. */ }
       });
       const caption = node('figcaption');
       caption.append(node('h3', '', entry.caption));
@@ -158,7 +160,8 @@
       grid.replaceChildren(fragment);
       section.hidden = !entries.length;
       status = entries.length ? 'ready' : 'empty';
-    } catch (_) { /* Keep the readable HTML photos when editable content cannot load. */ }
+    } catch (_) { /* Les photos du HTML restent visibles si le contenu du CMS est indisponible. */ }
+    // Le carrousel recalcule ses commandes à partir des photos effectivement affichées.
     document.dispatchEvent(new CustomEvent('otennis:gallery-ready', { detail: { status } }));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, { once: true });

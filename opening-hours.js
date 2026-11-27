@@ -1,4 +1,4 @@
-// Opening information uses the manager's saved hours and the restaurant's Swiss clock.
+// Indicateur d’ouverture calculé à partir des horaires du CMS et de l’heure à Zurich.
 (function () {
   'use strict';
   const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -17,6 +17,7 @@
     const parsed = new Date(value + 'T12:00:00Z');
     return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : '';
   }
+  // La date suisse est déjà déterminée. Ici, le calcul en UTC évite les décalages liés au changement d’heure.
   function addDays(day, amount) {
     const parsed = new Date(day + 'T12:00:00Z');
     parsed.setUTCDate(parsed.getUTCDate() + amount);
@@ -32,6 +33,7 @@
     const day = part('year') + '-' + part('month') + '-' + part('day');
     return { date: day, weekday: weekday(day), minute: Number(part('hour')) * 60 + Number(part('minute')) };
   }
+  // Un horaire régulier doit couvrir les sept jours pour permettre un calcul fiable du statut.
   function settings() {
     const hours = restaurant && Array.isArray(restaurant.hours) ? restaurant.hours : [];
     const schedule = new Map();
@@ -55,6 +57,7 @@
     });
     return { valid, schedule, closures };
   }
+  // Les deux dates d’une fermeture sont incluses. En cas de chevauchement, retenir la fin la plus tardive.
   function closureOn(day, closures) {
     const matches = closures.filter(item => item.start <= day && day <= item.end);
     if (!matches.length) return null;
@@ -62,7 +65,7 @@
   }
   function nextOpening(now, config) {
     let day = now.date;
-    // A closure can skip any number of calendar days. Between closures, one week is enough.
+    // Sauter directement après chaque période de fermeture. Entre deux périodes, une semaine suffit pour trouver une ouverture.
     const limit = (config.closures.length + 1) * 8;
     for (let step = 0; step < limit; step++) {
       const closure = closureOn(day, config.closures);
@@ -87,6 +90,7 @@
     const yesterdayDate = addDays(now.date, -1);
     const yesterday = config.schedule.get(weekdays[weekday(yesterdayDate)]);
     let closes = '';
+    // Une fermeture exceptionnelle prime. Sinon, un service commencé la veille peut se poursuivre après minuit.
     if (!closure) {
       if (!hours.closed && now.minute >= hours.opens && (hours.closes < hours.opens || now.minute < hours.closes)) closes = hours.closing;
       else if (!closureOn(yesterdayDate, config.closures) && !yesterday.closed && yesterday.closes < yesterday.opens && now.minute < yesterday.closes) closes = yesterday.closing;
@@ -111,6 +115,7 @@
       else row.removeAttribute('aria-current');
     });
   }
+  // content.js fournit les horaires après le chargement des données. Entre-temps, le statut indique qu’ils sont à confirmer.
   document.addEventListener('otennis:restaurant-ready', event => { restaurant = event.detail; update(); });
   document.addEventListener('visibilitychange', update);
   window.addEventListener('pageshow', update);

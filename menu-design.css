@@ -1,4 +1,4 @@
-/* Masthead and dishes on the menu page. */
+/* En-tête et carte du restaurant. Cette feuille réutilise la palette de redesign.css. */
 .menu-masthead {
   background: var(--ink);
   color: var(--white-paper);
@@ -138,6 +138,7 @@ body[data-page="menu"] .menu-masthead-link:hover {
   background: #edf0e7;
 }
 
+/* menu-tabs.js indique la catégorie active avec aria-selected. */
 [data-page="menu"] #menu .menu-nav [aria-selected="true"],
 [data-page="menu"] #menu .menu-nav [aria-selected="true"]:hover {
   border-color: var(--ink);
@@ -175,6 +176,7 @@ body[data-page="menu"] .menu-masthead-link:hover {
   font-weight: 600;
 }
 
+/* La carte de secours et les plats chargés depuis le CMS partagent cette grille. */
 [data-page="menu"] #menu .plats,
 [data-page="menu"] #menu .liste-simple {
   display: grid;
@@ -193,6 +195,7 @@ body[data-page="menu"] .menu-masthead-link:hover {
   box-shadow: none;
 }
 
+/* Le prix peut revenir à la ligne si le libellé remplit la largeur de la carte. */
 [data-page="menu"] #menu .plat-entete,
 [data-page="menu"] #menu .plat-tailles,
 [data-page="menu"] #menu .liste-simple li {

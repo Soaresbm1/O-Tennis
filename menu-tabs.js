@@ -1,4 +1,4 @@
-// Enhance the complete, readable menu with keyboard-accessible category tabs.
+// Transforme la navigation par ancres de la carte en onglets accessibles au clavier.
 (function () {
   'use strict';
   let active = null;
@@ -8,6 +8,7 @@
     catch (_) { return null; }
   }
 
+  // Un lien vers un plat ouvre aussi la catégorie qui le contient.
   function indexForTarget(target) {
     return active ? active.entries.findIndex(entry => target && (entry.panel === target || entry.panel.contains(target))) : -1;
   }
@@ -15,6 +16,7 @@
   function select(index, options) {
     if (!active || !active.entries[index]) return;
     const settings = options || {};
+    // Tab place le focus sur l’onglet actif. Les flèches parcourent les catégories.
     active.entries.forEach((entry, i) => {
       const selected = i === index;
       entry.tab.setAttribute('aria-selected', String(selected));
@@ -38,7 +40,7 @@
     const index = indexForTarget(target);
     select(index < 0 ? 0 : index);
     if (scroll && index >= 0 && typeof target.scrollIntoView === 'function') {
-      // The shared stylesheet disables smooth scrolling for reduced-motion users.
+      // La feuille de style applique la préférence de réduction des animations.
       target.scrollIntoView({ block: 'start', behavior: 'auto' });
     }
   }
@@ -87,7 +89,7 @@
         select(next, { focus: true, updateHash: true });
       });
     });
-    // Replacing the full menu changes its height; reveal the target before scrolling.
+    // Après le chargement de la carte, afficher la catégorie ciblée avant de défiler vers l’ancre.
     route(true);
   }
 

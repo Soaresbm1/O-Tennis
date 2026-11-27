@@ -456,6 +456,7 @@ section.alt {
 
 .menu-nav [role="tab"] { min-height: 44px; text-align: center; }
 .menu-nav [aria-selected="true"] { background: var(--color-bleu-marine); border-color: var(--color-bleu-marine); color: var(--color-blanc); }
+/* Le script des onglets masque les catégories inactives. Elles restent visibles sans JavaScript. */
 .categorie-menu[hidden] { display: none; }
 .categorie-menu[role="tabpanel"]:focus-visible { outline: 3px solid var(--color-vert-tennis); outline-offset: 8px; }
 
@@ -834,6 +835,7 @@ footer.site-footer {
   .reservation-card { padding: 24px; }
 }
 
+/* L’impression montre toute la carte, même lorsqu’un seul onglet est ouvert à l’écran. */
 @media print {
   .categorie-menu[hidden] { display: block !important; }
   .menu-nav, .header-call, .nav-toggle, .visit-bar, .reservation-section { display: none; }

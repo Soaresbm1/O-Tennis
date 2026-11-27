@@ -1,4 +1,4 @@
-/* The public pages share the colours and typography of the clubhouse. */
+/* Chargée après style.css, cette feuille adapte les couleurs et la typographie des pages publiques. */
 body[data-page] {
   --paper: #f8f5ee;
   --white-paper: #fffdf8;
@@ -18,6 +18,7 @@ body[data-page] {
 }
 
 .container, .header-inner { width: min(100% - 72px, 1240px); max-width: none; padding-inline: 0; }
+/* La marge de défilement empêche l’en-tête de recouvrir la section ciblée par un lien. */
 body[data-page] section { scroll-margin-top: 100px; }
 body[data-page] main:focus { outline: none; }
 body[data-page] h1, body[data-page] h2, body[data-page] h3 { letter-spacing: -0.035em; }
@@ -26,7 +27,7 @@ body[data-page] h1, body[data-page] h2, body[data-page] h3 { letter-spacing: -0.
 body[data-page] :is(a, button):focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
 body[data-page] :is(.hero, .menu-masthead, .reservation-card, .site-footer) :is(a, button):focus-visible { outline-color: var(--tennis); }
 
-/* Masthead and shared actions */
+/* En-tête et boutons communs aux pages publiques. */
 .site-header { background: var(--white-paper); border-bottom: 1px solid var(--line); box-shadow: none; }
 .header-inner { min-height: 80px; padding-block: 10px; column-gap: 20px; }
 .logo-bloc { gap: 10px; }
@@ -73,6 +74,7 @@ body[data-page='home'] .hero .accroche { max-width: 34ch; margin: 26px 0 32px; c
   background: #ffffff0f;
   color: var(--white-paper);
 }
+/* Le bandeau reste masqué tant que content.js ne trouve aucun menu pour la date du jour. */
 .hero-daily[hidden] { display: none; }
 .hero-daily:hover { background: #ffffff1c; border-color: var(--tennis); }
 .hero-daily-label { display: block; margin-bottom: 3px; color: var(--tennis); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
@@ -109,9 +111,10 @@ body[data-page='home'] #galerie { background: var(--white-paper); border-block: 
 body[data-page] .menu-teaser .btn { background: var(--ink); color: var(--white-paper); }
 body[data-page] .menu-teaser .btn:hover { color: var(--ink); background: var(--tennis); }
 
-/* Daily specials, reservation and contact */
+/* Menu du jour, réservation et contact. */
 .daily-menu { background: #eef0df; padding-block: clamp(26px, 4vw, 46px); }
 .daily-menu-card { display: block; border: 1px solid #ccd3bd; border-radius: var(--rayon); box-shadow: var(--ombre); background: var(--white-paper); }
+/* La seconde colonne disparaît aussi lorsqu’une photo sélectionnée ne charge pas. */
 .daily-menu-card.has-photo:has(.daily-menu-photo:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.57fr); }
 .daily-menu-content { padding: clamp(22px, 4vw, 46px); }
 .daily-menu-eyebrow { color: var(--clay); letter-spacing: 0.15em; }
@@ -142,7 +145,7 @@ table.horaires td { padding: 7px 10px; }
 .carte-embed { min-height: 370px; box-shadow: none; border: 1px solid var(--line); }
 .carte-embed iframe { display: block; }
 
-/* Footer */
+/* Pied de page. */
 footer.site-footer { padding: 46px 0 20px; }
 .footer-inner { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 25px; }
 .footer-logo { align-items: flex-start; gap: 12px; }

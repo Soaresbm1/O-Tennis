@@ -1,5 +1,5 @@
 // O'Tennis - Restaurant Buvette chez Kryste
-// Menu mobile, contacts et animations au defilement
+// Menu mobile, contacts et animations au défilement
 
 document.addEventListener('DOMContentLoaded', function () {
   const toggle = document.querySelector('.nav-toggle');
@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const ouvert = nav.classList.toggle('ouvert');
       toggle.setAttribute('aria-expanded', ouvert);
       toggle.setAttribute('aria-label', ouvert ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation');
+      // L’ouverture au clavier place le focus sur le premier lien.
       if (ouvert && event.detail === 0) nav.querySelector('a')?.focus();
     });
 
@@ -44,7 +45,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }, { once: true });
   }
 
-  // Email reconstruit en JS pour limiter le scraping automatise par les bots
+  // Assemble l’adresse e-mail à partir des deux parties stockées dans le HTML.
   document.querySelectorAll('[data-email-user]').forEach(function (el) {
     const adresse = el.getAttribute('data-email-user') + '@' + el.getAttribute('data-email-domaine');
     el.href = 'mailto:' + adresse;
@@ -72,6 +73,7 @@ document.addEventListener('DOMContentLoaded', function () {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         revealed.add(entry.target);
+        // Un élément qui contient le focus reste stable pendant la navigation au clavier.
         if (!entry.target.contains(document.activeElement)) {
           entry.target.classList.add('scroll-reveal');
         }
@@ -86,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('animationend', function (event) {
     if (event.animationName === 'scroll-reveal') event.target.classList.remove('scroll-reveal');
   });
-  // Le gestionnaire remplace les blocs de la carte apres leur chargement.
+  // Après le chargement depuis le CMS, observer les nouveaux blocs de la carte.
   document.addEventListener('otennis:content-ready', prepareScrollAnimations);
   reducedMotion.addEventListener('change', function () {
     document.querySelectorAll('.scroll-reveal').forEach(function (element) {

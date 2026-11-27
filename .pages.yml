@@ -1,3 +1,4 @@
+# Les scripts publics chargent les photos du CMS depuis le dossier image du site.
 media:
   input: image
   output: /image
@@ -11,6 +12,7 @@ settings:
     identity: app
 
 content:
+  # Ce formulaire alimente le fichier lu par content.js sur l’accueil et sur la carte.
   - name: daily-menu
     label: Menu du jour
     type: file
@@ -32,6 +34,7 @@ content:
             required: true
             default: ""
             description: "Choisir le jour de service. Le menu disparaît automatiquement une fois cette date passée."
+            # La date de service est un jour civil suisse, au format attendu par content.js.
             options:
               time: false
               format: yyyy-MM-dd

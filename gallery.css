@@ -1,5 +1,5 @@
-/* Gallery and native lightbox. The rail has no horizontal inset because
-   the carousel measures each card from the rail's left edge. */
+/* Galerie et visionneuse d’images. La grille n’a pas de marge intérieure horizontale
+   car le carrousel mesure la position des cartes depuis son bord gauche. */
 #galerie,
 .gallery-lightbox {
   --gallery-ink: #182d26;
@@ -20,6 +20,7 @@
   display: none;
 }
 
+/* Le défilement horizontal s’aligne sur les cartes, y compris sans JavaScript. */
 .gallery-grid {
   display: grid;
   grid-auto-flow: column;
@@ -189,6 +190,7 @@
   text-align: center;
 }
 
+/* Seule la visionneuse peut défiler pendant qu’elle est ouverte. */
 .gallery-viewing { overflow: hidden; }
 
 .gallery-lightbox {
@@ -287,6 +289,7 @@
   border-top: 1px solid var(--gallery-line);
 }
 
+/* Le survol s’applique aux pointeurs précis. Le clavier utilise les styles de focus ci-dessus. */
 @media (hover: hover) and (pointer: fine) {
   .gallery-card:hover {
     border-color: #9da796;
@@ -319,6 +322,7 @@
   .gallery-lightbox button { padding-inline: 12px; }
 }
 
+/* L’impression déplie la galerie pour inclure les photos hors champ à l’écran. */
 @media print {
   .gallery-grid {
     grid-auto-flow: row;
